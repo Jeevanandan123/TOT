@@ -1,4 +1,6 @@
 {
   "name": "faceDetect",
-  "displayName": "faceDetect"
+  "displayName": "faceDetect",
+  "slug": "faceDetect",
+  "assetBundlePatterns": ["**/*"]
 }
