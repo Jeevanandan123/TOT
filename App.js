@@ -6,10 +6,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import LoginScreen from './src/screens/LoginScreen';
+import UpdatePassword from './src/screens/UpdatePassword';
 import DashboardScreen from './src/screens/DashboardScreen';
 import ForgotPassword from './src/screens/ForgotPassword';
 import SplashScreen from './src/components/SplashScreen';
-
+import SitesTasks from './src/screens/SitesTasks';
+import { ToastProvider } from 'react-native-toast-notifications';
 const Stack = createStackNavigator();
 
 // Auth wrapper component
@@ -21,7 +23,7 @@ const AuthWrapper = () => {
     try {
       const userData = await AsyncStorage.getItem('@user_data');
       const token = await AsyncStorage.getItem('@auth_token');
-      
+
       setShowSplash(false);
       setInitialRoute((userData && token) ? 'DashboardScreen' : 'LoginScreen');
     } catch (error) {
@@ -42,8 +44,10 @@ const AuthWrapper = () => {
       }}
     >
       <Stack.Screen name="LoginScreen" component={LoginScreen} />
+      <Stack.Screen name="UpdatePassword" component={UpdatePassword} />
       <Stack.Screen name="DashboardScreen" component={DashboardScreen} />
       <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
+
     </Stack.Navigator>
   );
 };
@@ -53,10 +57,32 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NavigationContainer>
-        <AuthWrapper />
-      </NavigationContainer>
+      <ToastProvider   
+        placement={"bottom" || "top"}
+        duration={5000}
+        animationType={"slide-in" || "zoom-in"}
+        animationDuration={250}
+        style={{
+          zIndex: 100,
+          justifyContent: "center", marginBottom: 30,
+        }}
+        textStyle={{
+          fontSize: 14,
+          textAlign: 'center', 
+          flexWrap: 'wrap', 
+          width: '100%',
+        }}
+        successColor="#43A047"
+        dangerColor="#C62828"
+        warningColor="orange"
+        offsetTop={50}
+        swipeEnabled={true}
+      >
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        <NavigationContainer>
+          <AuthWrapper />
+        </NavigationContainer>
+      </ToastProvider>
     </SafeAreaProvider>
   );
 }

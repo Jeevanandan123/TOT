@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  Modal
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
@@ -16,7 +17,31 @@ import { Fonts } from '../assets/fonts';
 
 const SettingsScreen = ({ navigation }) => {
   const nav = useNavigation();
-  
+  const [logoutModal, setLogoutModal] = useState(false);
+
+
+  const confirmLogout = async () => {
+  try {
+    const rootNav = navigation.getParent()?.getParent();
+
+    if (rootNav) {
+      rootNav.reset({
+        index: 0,
+        routes: [{ name: 'LoginScreen' }],
+      });
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'LoginScreen' }],
+      });
+    }
+
+    await AsyncStorage.removeItem('@user_data');
+    await AsyncStorage.removeItem('@auth_token');
+  } catch (error) {
+    console.error('Logout error:', error);
+  }
+};
   const handleLogout = async () => {
     Alert.alert(
       'Logout',
@@ -60,16 +85,20 @@ const SettingsScreen = ({ navigation }) => {
   // useLayoutEffect(() => {
   //   loadUserData();
   // }, []);
-  const MenuItem = ({ title, right, onPress }) => (
+  const MenuItem = ({ title, right, onPress ,icon}) => (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>
       <View style={{ flexDirection: "row" }}>
-        <Image
+        {/* <Image
           source={require('../images/info.png')} // your icon only
           style={{
             width: 25, height: 25, marginRight:5
           }}
 
-        />
+        /> */}
+          <Image
+        source={icon} // ✅ dynamic icon
+        style={{ width: 25, height: 25, marginRight: 8 }}
+      />
         <Text style={styles.menuText}>{title}</Text>
       </View>
 
@@ -110,18 +139,34 @@ const SettingsScreen = ({ navigation }) => {
 
         <MenuItem
           title="Change Password"
+           icon={require('../images/lock.png')}
           onPress={() => navigation.navigate('ChangePassword')}
         />
 
-        <MenuItem title="Privacy Policy" />
-        <MenuItem title="Terms & Conditions" />
+        <MenuItem title="Privacy Policy" 
+         icon={require('../images/shield.png')}
+        onPress={()=> navigation.navigate('Privacy')}
+        />
+        <MenuItem title="Terms & Conditions"
+        onPress={()=> navigation.navigate('Terms')}
+        
+         icon={require('../images/notes.png')}
+        />
 
-        <MenuItem title="App Version" right="v2.0.1 (Build 24)" />
+        <MenuItem title="App Version" right="v2.0.1 (Build 24)" 
+         icon={require('../images/info.png')}
+        />
 
       </View>
 
       {/* LOGOUT */}
-      <TouchableOpacity style={styles.logout} onPress={handleLogout}>
+      <TouchableOpacity style={styles.logout}
+      
+    onPress={() => setLogoutModal(true)}
+      >
+        <View style={{flexDirection:"row"}}>
+
+       
         <Image
           source={require('../images/logout.png')} // your icon only
           style={{
@@ -130,8 +175,57 @@ const SettingsScreen = ({ navigation }) => {
 
         />
         <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
+ </View>
 
+      <Text style={{color:"red",fontSize:15,
+        marginRight:5
+      }}>{ '›'}</Text>
+         
+      </TouchableOpacity>
+<Modal
+  visible={logoutModal}
+  transparent
+  animationType="fade"
+>
+  <View style={styles.modalOverlay}>
+
+    {/* CLICK OUTSIDE CLOSE */}
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setLogoutModal(false)}
+    />
+
+    {/* BOTTOM SHEET */}
+    <View style={styles.modalContainer}>
+
+      <Text style={styles.modalTitle}>Logout</Text>
+      <Text style={styles.modalSubtitle}>
+        Are you sure you want to log out?
+      </Text>
+
+      <View style={styles.modalButtons}>
+
+        {/* CANCEL */}
+        <TouchableOpacity
+          style={styles.cancelBtn}
+          onPress={() => setLogoutModal(false)}
+        >
+          <Text style={styles.cancelText}>Cancel</Text>
+        </TouchableOpacity>
+
+        {/* LOGOUT */}
+        <TouchableOpacity
+          style={styles.logoutBtn}
+          onPress={confirmLogout}
+        >
+          <Text style={styles.logoutBtnText}>Logout</Text>
+        </TouchableOpacity>
+
+      </View>
+    </View>
+  </View>
+</Modal>
     </SafeAreaView>
   );
 };
@@ -230,6 +324,7 @@ const styles = StyleSheet.create({
     margin: 16,
     padding: 16,
     borderRadius: 10,
+    justifyContent:"space-between",
 
     elevation: 3,
   },
@@ -238,4 +333,62 @@ const styles = StyleSheet.create({
     color: 'red',
     fontWeight: '600',
   },
+  modalOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.4)',
+  justifyContent: 'flex-end',
+},
+
+modalContainer: {
+  backgroundColor: '#fff',
+  borderTopLeftRadius: 25,
+  borderTopRightRadius: 25,
+  padding: 20,
+},
+
+modalTitle: {
+  fontSize: 20,
+  fontWeight: '700',
+  textAlign: 'center',
+},
+
+modalSubtitle: {
+  textAlign: 'center',
+  color: '#6B7280',
+  marginTop: 8,
+  marginBottom: 20,
+},
+
+modalButtons: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+},
+
+cancelBtn: {
+  flex: 1,
+  borderWidth: 1,
+  borderColor: '#D1D5DB',
+  padding: 14,
+  borderRadius: 12,
+  alignItems: 'center',
+  marginRight: 10,
+},
+
+cancelText: {
+  fontWeight: '600',
+  color: '#374151',
+},
+
+logoutBtn: {
+  flex: 1,
+  backgroundColor: '#DC2626',
+  padding: 14,
+  borderRadius: 12,
+  alignItems: 'center',
+},
+
+logoutBtnText: {
+  color: '#fff',
+  fontWeight: '700',
+},
 });

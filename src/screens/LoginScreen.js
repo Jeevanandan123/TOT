@@ -18,9 +18,12 @@ import { Fonts } from '../assets/fonts';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import Feather from 'react-native-vector-icons/Feather';
-
+import { useToast } from 'react-native-toast-notifications';
+import axios from 'axios';
+import { APPURL, getHeaders, createApiClient } from '../config/general';
 
 const LoginScreen = () => {
+  const toast = useToast();
   const [employeeId, setEmployeeId] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,14 +31,14 @@ const LoginScreen = () => {
   const navigation = useNavigation();
 
   useEffect(() => {
-    checkAuthStatus();
+    // checkAuthStatus();
   }, []);
 
   const checkAuthStatus = async () => {
     try {
       const userData = await AsyncStorage.getItem('@user_data');
       const token = await AsyncStorage.getItem('@auth_token');
-      
+
       if (userData && token) {
         navigation.replace('DashboardScreen');
       }
@@ -44,50 +47,105 @@ const LoginScreen = () => {
     }
   };
 
-  const handleLogin = async () => {
-    if (!employeeId || !password) {
-      Alert.alert('Error', 'Please enter Employee ID and Password');
-      return;
-    }
+const handleLogin = async () => {
+  if (!employeeId || !password) {
+    toast.show('Please enter Employee ID and Password', {
+      type: 'danger',
+    });
+    return;
+  }
 
-    if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
-      return;
-    }
+  setLoading(true);
 
-    setLoading(true);
-    
-    try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Create user data
-      const userData = {
-        id: 1,
-        email: employeeId,
-        name: 'John Doe',
-        role: 'Employee',
-        department: 'IT',
-        employeeId: employeeId,
-        joinDate: '2023-01-15',
-      };
-      
-      // Generate token
-      const token = 'token_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-      
-      // Store in AsyncStorage
-      await AsyncStorage.setItem('@user_data', JSON.stringify(userData));
-      await AsyncStorage.setItem('@auth_token', token);
-      
-      // Navigate to Dashboard
+  try {
+    const apiClient = createApiClient();
+
+    let payload = {
+      empId: employeeId,
+      password: password
+    };
+
+    const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
+
+    const { access_token, employee } = response.data;
+
+    // store
+    await AsyncStorage.setItem('@auth_token', access_token);
+    await AsyncStorage.setItem('@empId', employee.empId);
+    await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
+
+    // ✅ 🔥 CHECK PASSWORD FLAG
+    const isUpdated = await AsyncStorage.getItem('@password_updated');
+
+    if (!isUpdated) {
+      navigation.replace('UpdatePassword', {
+        employeeId: employee.empId,
+      });
+    } else {
       navigation.replace('DashboardScreen');
-      
-    } catch (error) {
-      Alert.alert('Error', 'Login failed. Please try again.');
-    } finally {
-      setLoading(false);
     }
-  };
+
+  } catch (error) {
+    toast.show(
+      error?.response?.data?.message || 'Login failed',
+      { type: 'danger' }
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+//   const handleLogin = async () => {
+//   if (!employeeId || !password) {
+//     toast.show('Please enter Employee ID and Password', {
+//       type: 'danger',
+//     });
+//     return;
+//   }
+
+//   setLoading(true);
+
+//   try {
+    
+
+//     // Using the API client (Recommended)
+//     const apiClient = createApiClient();
+//     let payload = {
+//       empId: employeeId,
+//       password: password
+//     };
+//     console.log("payload-->",payload)
+
+//     const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
+//     console.log("APPURL.ENDPOINTS.LOGIN-->",APPURL.ENDPOINTS.LOGIN)
+//     console.log('response.data.message--->:', response.data.message);
+
+//     const { access_token, employee } = response.data;
+
+//     // STORE DATA
+//     await AsyncStorage.setItem('@auth_token', access_token);
+//     await AsyncStorage.setItem('@empId', employee.empId);
+//     await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
+
+//     toast.show( response?.data?.message ||'Login Successful', {
+//       type: 'success',
+//     });
+
+//     navigation.replace('UpdatePassword',{
+//       employeeId: employee.empId,
+//     });
+
+//   } catch (error) {
+//     console.log('ERROR-->:', error?.response?.data || error.message);
+
+//     toast.show(
+//       error?.response?.data?.message || 'Login failed',
+//       { type: 'danger' }
+//     );
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -95,80 +153,80 @@ const LoginScreen = () => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <View style={[styles.header,{
-          marginTop:30,
-          paddingLeft:10
+        <View style={[styles.header, {
+          marginTop: 30,
+          paddingLeft: 10
         }]}>
-            <Image
-              source={require('../images/Container.png')} // your icon only
-              style={styles.logo}
-            />
-            <View style={{marginTop:-5}}>
-              <Text style={styles.smallTitle}>TOT HYGIENE</Text>
-              <Text style={styles.portal}>FMS Employee Portal</Text>
-            </View>
+          <Image
+            source={require('../images/Container.png')} // your icon only
+            style={styles.logo}
+          />
+          <View style={{ marginTop: -5 }}>
+            <Text style={styles.smallTitle}>TOT HYGIENE</Text>
+            <Text style={styles.portal}>FMS Employee Portal</Text>
           </View>
+        </View>
         <View style={styles.wrapper}>
 
           {/* Header */}
-          
+
 
           {/* Welcome */}
-          <View style={{paddingLeft:24,paddingRight:24}}>
-          <Text style={styles.title}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Sign in to continue</Text>
+          <View style={{ paddingLeft: 24, paddingRight: 24 }}>
+            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.subtitle}>Sign in to continue</Text>
           </View>
 
           {/* Divider */}
           <View style={styles.divider} />
-          <View style={{paddingLeft:24,paddingRight:24}}>
+          <View style={{ paddingLeft: 24, paddingRight: 24 }}>
 
-          {/* Inputs */}
-          <Text style={[styles.label,{}]}>Employee ID</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="TOT-WC-0042"
-            value={employeeId}
-            onChangeText={setEmployeeId}
-          />
-
-          <Text style={styles.label}>Password</Text>
-          <View style={styles.passwordBox}>
+            {/* Inputs */}
+            <Text style={[styles.label, {}]}>Employee ID</Text>
             <TextInput
-              style={styles.passwordInput}
-              placeholder="Pass@1234"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
+              style={styles.input}
+              placeholder="TOT-WC-0042"
+              value={employeeId}
+              onChangeText={setEmployeeId}
             />
-            <TouchableOpacity
-             onPress={() => setShowPassword(!showPassword)}
-             style={styles.eyeIcon}
+
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.passwordBox}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Pass@1234"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIcon}
+              >
+                <Feather name={!showPassword ? 'eye-off' : 'eye'} size={20} color="#888" />
+              </TouchableOpacity>
+            </View>
+
+
+            {/* Forgot */}
+            <TouchableOpacity style={styles.forgotWrap}
+              onPress={() => navigation.navigate('ForgotPassword')}
             >
-              <Feather name={!showPassword ? 'eye-off' : 'eye'} size={20} color="#888" />
+              <Text style={styles.forgot}>Forgot Password?</Text>
             </TouchableOpacity>
-          </View>
-          
 
-          {/* Forgot */}
-          <TouchableOpacity style={styles.forgotWrap}
-          onPress={() => navigation.navigate('ForgotPassword')}
-          >
-            <Text style={styles.forgot}>Forgot Password?</Text>
-          </TouchableOpacity>
-
-          {/* Button */}
-          <TouchableOpacity
-            style={styles.button}
-            onPress={handleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Sign In  →</Text>
-            )}
-          </TouchableOpacity>
+            {/* Button */}
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.buttonText}>Sign In  →</Text>
+              )}
+            </TouchableOpacity>
 
           </View>
         </View>
@@ -210,13 +268,13 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 28,
+    fontSize: 26,
     color: Colors.black, // added
     fontWeight: '700',
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 15,
     color: Colors.grey, // was #888
     marginBottom: 20,
   },

@@ -13,5 +13,6 @@ export const Colors = {
   warning: '#FFE082',        // alert border/icon
 orange:'#E65100',
   blue: '#1D4ED8',   
-  lightBlue:"#1565C0"       // download button
+  lightBlue:"#1565C0" ,      // download button
+  pink:"#FFCDD2"
 };

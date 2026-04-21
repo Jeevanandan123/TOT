@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+
 import {
   View,
   Text,
@@ -6,14 +7,49 @@ import {
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  Image
+  Image,Modal,ActivityIndicator
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../assets/colors';
 import { Fonts } from '../assets/fonts';
+import { APPURL, createApiClient } from '../config/general';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
+const [profile, setProfile] = useState(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const getProfile = async () => {
+    try {
+      const token = await AsyncStorage.getItem('@auth_token');
+
+      // ✅ pass token here
+      const apiClient = createApiClient(token);
+
+      const response = await apiClient.get(APPURL.ENDPOINTS.PROFILE);
+
+      console.log("PROFILE DATA --->", response.data);
+
+      if (response.data && response.data.length > 0) {
+        setProfile(response.data[0]); // first record
+      }
+
+    } catch (error) {
+      console.log("PROFILE ERROR --->", error?.response?.data || error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  getProfile();
+}, []);
+
+
+
+
 
   const InfoRow = ({ label, value }) => (
   <View style={styles.row}>
@@ -21,6 +57,8 @@ const ProfileScreen = () => {
     <Text style={styles.value}>{value}</Text>
   </View>
 );
+
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -47,6 +85,48 @@ const ProfileScreen = () => {
                         />
           </TouchableOpacity>
         </View>
+{
+  loading?
+  <Modal
+                supportedOrientations={['portrait', 'landscape']}
+                transparent={true}
+                visible={loading}
+                onRequestClose={() => {
+                  setLoading(false)
+                }}>
+                <View
+                  style={{
+                    flex: 1,
+                    position: 'absolute',
+                    backgroundColor: 'transparent',
+                    justifyContent: 'center',
+                    width: '100%',
+                    height: '100%',
+                  }}>
+                  <View
+                    style={{
+                      alignSelf: 'center',
+                      justifyContent: 'center',
+                      height: '15%',
+                      width: '30%',
+                      backgroundColor: 'white',
+                      borderRadius: 10,
+                      marginBottom: 40,
+                    }}>
+                    <View style={{ marginTop: 0 }}>
+                      <ActivityIndicator
+                        size="large"
+                        color={Colors.primary}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </Modal>
+
+  :
+
+       <>
+    
   <View style={
         {
     height: 1,
@@ -65,9 +145,11 @@ const ProfileScreen = () => {
 
             {/* USER INFO */}
             <View>
-              <Text style={styles.name}>Arjun Sharma</Text>
+              <Text style={styles.name}>
+               {profile?.fullName || '---'}
+              </Text>
               <Text style={styles.empId}>TOT-WC-0042</Text>
-              <Text style={styles.designation}>Operations Executive</Text>
+              <Text style={styles.designation}>{profile?.position || '---'}</Text>
             </View>
 
           </View>
@@ -77,31 +159,33 @@ const ProfileScreen = () => {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>PERSONAL INFORMATION</Text>
 
-          <InfoRow label="Date of Birth" value="12 Aug 1994" />
-          <InfoRow label="Gender" value="Male" />
-          <InfoRow label="Blood Group" value="O+" />
-          <InfoRow label="Mobile" value="+91 98765 43210" />
-          <InfoRow label="Email" value="arjun.sharma@email.com" />
+          <InfoRow label="Date of Birth" value={profile?.dob||'---'} />
+          <InfoRow label="Gender" value={profile?.gender||'---'} />
+          <InfoRow label="Blood Group" value={profile?.bloodGroup||'---'} />
+          <InfoRow label="Mobile" value={profile?.mobile||'---'} />
+          <InfoRow label="Email" value={profile?.email||'---'} />
         </View>
 
         {/* 🔹 WORK INFO */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>WORK INFORMATION</Text>
 
-          <InfoRow label="Date of Joining" value="15 Mar 2022" />
-          <InfoRow label="Employment Type" value="Full Time" />
-          <InfoRow label="Reporting Manager" value="Priya Nair" />
-          <InfoRow label="Department" value="Operations" />
+          <InfoRow label="Date of Joining" value={profile?.doj||'---'} />
+          <InfoRow label="Employment Type" value={profile?.employmentType||'---'} />
+          <InfoRow label="Reporting Manager" value={profile?.reportingManager||'---'} />
+          <InfoRow label="Department" value={profile?.department||'---'} />
         </View>
 
         {/* 🔹 EMERGENCY */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>EMERGENCY CONTACT</Text>
 
-          <InfoRow label="Name" value="Sunita Sharma" />
-          <InfoRow label="Relationship" value="Spouse" />
-          <InfoRow label="Mobile" value="+91 98765 11111" />
+          <InfoRow label="Name" value={profile?.emergencyContactName||'---'} />
+          <InfoRow label="Relationship" value={profile?.emergencyContactRelationship||'---'} />
+          <InfoRow label="Mobile" value={profile?.mobile2||'---'} />
         </View>
+   </>    
+}
 
       </ScrollView>
     </SafeAreaView>

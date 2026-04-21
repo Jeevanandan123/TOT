@@ -17,6 +17,17 @@ import { Fonts } from '../assets/fonts';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 const HomeScreen = () => {
+    const navigation = useNavigation();
+  
+   useEffect(() => {
+  const getToken = async () => {
+    const token = await AsyncStorage.getItem('@auth_token');
+    console.log("token-->", token);
+  };
+
+  getToken();
+}, []);
+    
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView>
@@ -119,7 +130,9 @@ const HomeScreen = () => {
               }}>History</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.checkBtn}>
+            <TouchableOpacity style={styles.checkBtn}
+            onPress={() => navigation.navigate('FaceCheckIn')}
+            >
               <Image
                 source={require('../images/Icon-6.png')} // your icon only
                 style={{
