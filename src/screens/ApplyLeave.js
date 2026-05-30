@@ -42,18 +42,9 @@ const ApplyLeave = () => {
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* 🔹 HEADER */}
-      {/* <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={{ fontSize: 20 }}>←</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.title}>Apply Leave</Text>
-      </View> */}
+      
       <View style={styles.header}>
-        {/* <TouchableOpacity style={styles.backBtn}>
-                      <Text style={{ fontSize: 18 }}>←</Text>
-                    </TouchableOpacity> */}
+       
         <TouchableOpacity
           // style={styles.back}
           style={{

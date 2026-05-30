@@ -48,7 +48,7 @@ const DATA = [
     location: 'Cafeteria',
     workers: 12,
     time: '06:00 PM',
-    status: 'Not Started',
+    status: 'Pending',
   },
 ];
 
@@ -153,9 +153,15 @@ const TodayTasks = () => {
     );
   };
 
-  const filters = ['All', 'Overdue', 'In Progress', 'Pending', 'Completed'];
+  const filters = ['All', 'Overdue', 'In Progress', 'Pending', 'Completed',];
+const filteredData =
+  activeFilter === 'All'
+    ? DATA
+    : DATA.filter(item => item.status === activeFilter);
 
   return (
+
+    
     <SafeAreaView style={styles.container}>
       
       {/* HEADER */}
@@ -174,7 +180,7 @@ const TodayTasks = () => {
       </View>
 
       {/* SEARCH */}
-      <View style={styles.searchContainer}>
+      {/* <View style={styles.searchContainer}>
   <Image
     source={require('../images/search.png')}
     style={styles.searchIcon}
@@ -186,70 +192,76 @@ const TodayTasks = () => {
     style={styles.searchInput}
   />
 </View>
-      {/* <TextInput
-        placeholder="Search task, site, or client..."
-        style={styles.search}
-      /> */}
+      */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     <FlatList
+  data={filteredData}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => <TaskCard item={item} />}
+  showsVerticalScrollIndicator={false}
+  contentContainerStyle={{ paddingBottom: 20 }}
+
+  ListHeaderComponent={
+    <>
+      {/* SEARCH */}
+      <View style={styles.searchContainer}>
+        <Image
+          source={require('../images/search.png')}
+          style={styles.searchIcon}
+        />
+        <TextInput
+          placeholder="Search task, site, or client..."
+          placeholderTextColor="#9CA3AF"
+          style={styles.searchInput}
+        />
+      </View>
 
       {/* FILTER */}
-      
-      {/* <View
-      
-      style={styles.filterRow}>
-        {filters.map((f) => (
+      <FlatList
+        data={filters}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(item, index) => index.toString()}
+        contentContainerStyle={styles.filterContainer}
+        renderItem={({ item }) => (
           <TouchableOpacity
-            key={f}
-            onPress={() => setActiveFilter(f)}
+            onPress={() => setActiveFilter(item)}
             style={[
               styles.filterBtn,
-              activeFilter === f && styles.activeFilter,
+              activeFilter === item && styles.activeFilter,
             ]}
           >
             <Text
               style={[
                 styles.filterText,
-                activeFilter === f && styles.activeFilterText,
+                activeFilter === item && styles.activeFilterText,
               ]}
             >
-              {f}
+              {item}
             </Text>
           </TouchableOpacity>
-        ))}
-      </View> */}
-
-<FlatList
-  data={filters}
-  horizontal
-  showsHorizontalScrollIndicator={false}
-  keyExtractor={(item, index) => index.toString()}
-  contentContainerStyle={styles.filterContainer}
-  renderItem={({ item }) => (
-    <TouchableOpacity
-      onPress={() => setActiveFilter(item)}
-      style={[
-        styles.filterBtn,
-        activeFilter === item && styles.activeFilter,
-      ]}
-    >
-      <Text
-        style={[
-          styles.filterText,
-          activeFilter === item && styles.activeFilterText,
-        ]}
-      >
-        {item}
-      </Text>
-    </TouchableOpacity>
-  )}
-/>
-      {/* LIST */}
-      <FlatList
-        data={DATA}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <TaskCard item={item} />}
-        contentContainerStyle={{ paddingBottom: 20 }}
-        showsVerticalScrollIndicator={false}
+        )}
       />
+
+      {/* spacing */}
+      <View style={{ height: 10 }} />
+    </>
+  }
+/>
     </SafeAreaView>
   );
 };
@@ -405,7 +417,7 @@ height: 28,
   marginTop:20,
   justifyContent: 'center',
   alignItems: 'center',
-marginBottom:-60,
+// marginBottom:-60,
   backgroundColor: Colors.white,
 
   elevation: 2,

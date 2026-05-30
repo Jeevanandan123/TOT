@@ -179,14 +179,22 @@ const LeaveScreen = () => {
 
                     <View style={{
                       borderWidth: 1,
-                      borderColor: selectedLeave.status === 'Approved' ? '#4CAF50' : '#FFCDD2',
-                      backgroundColor: selectedLeave.status === 'Approved' ? "#E8F5E9" : "#FFEBEE",
+                      borderColor: selectedLeave.status === 'Approved' ? '#4CAF50' : selectedLeave.status === 'Pending'
+                            ? '#FFE082'
+                            : '#C62828',
+                      backgroundColor: selectedLeave.status === 'Approved' ? "#E8F5E9" : selectedLeave.status === 'Pending'
+                            ? '#FFF8E1'
+                            : '#FFEBEE',
                       borderRadius: 20,
                       paddingHorizontal: 12,
                       paddingVertical: 6,
                     }}>
                       <Text style={{
-                        color: selectedLeave.status === 'Approved' ? '#1B5E20' : '#C62828',
+                        color: selectedLeave.status === 'Approved'
+                          ? '#1B5E20'
+                          : selectedLeave.status === 'Pending'
+                            ? '#E65100'
+                            : '#C62828', // Default for Rejected or other statuses
                         fontWeight: '600',
                       }}>
                         {selectedLeave.status}
@@ -331,17 +339,17 @@ const LeaveScreen = () => {
                     </Text>
                     {isPending &&
                       <Text style={styles.appliedDate}>
-                        Approved on 10 Mar 2026
+                        Awaiting review
                       </Text>
                     }
                   </View>
 
                   {isPending && (
-                    <TouchableOpacity 
-                    onPress={()=>{
-                      setModalVisible(false)
-                    }}
-                    style={styles.cancelBtn}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setModalVisible(false)
+                      }}
+                      style={styles.cancelBtn}>
                       <Text style={styles.cancelText}>Cancel Request</Text>
                     </TouchableOpacity>
                   )}

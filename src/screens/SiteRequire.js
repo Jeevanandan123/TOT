@@ -59,7 +59,28 @@ const SiteRequire = () => {
         { id: '5', name: 'Meena T', code: 'FM-005' },
         { id: '6', name: 'Ramesh K', code: 'FM-006' },
     ];
-
+    const trainings = [
+        {
+            id: '1',
+            title: 'Fire Safety & Emergency Response',
+            category: 'SAFETY',
+            date: 'Mar 05, 2026',
+            time: '10:00 AM',
+            description:
+                'Comprehensive fire safety training covering emergency procedures, fire extinguisher use, and evacuation protocols.',
+        },
+        {
+            id: '2',
+            title: 'Hygiene Standards Workshop',
+            category: 'HEALTH & HYGIENE',
+            date: 'Feb 20, 2026',
+            time: '14:30 PM',
+            description:
+                'Workshop on maintaining hygiene standards in cleaning operations and industry best practices.',
+        },
+    ];
+    const [pickerModal, setPickerModal] = useState(false);
+    const [previewModal, setPreviewModal] = useState(false);
 
     useEffect(() => {
         setTraining({
@@ -105,44 +126,84 @@ const SiteRequire = () => {
             </View>
         );
     };
+    // const pickImage = () => {
+    //     Alert.alert('Upload Proof', 'Choose option', [
+    //         {
+    //             text: 'Camera',
+    //             onPress: () => {
+    //                 launchCamera({ mediaType: 'photo' }, (res) => {
+    //                     if (res.assets && res.assets.length > 0) {
+    //                         const file = res.assets[0];
+
+    //                         setTraining({
+    //                             ...training,
+    //                             proof: file.uri,
+    //                             fileName: file.fileName || 'photo.jpg',
+    //                         });
+    //                     }
+    //                 });
+    //             },
+    //         },
+    //         {
+    //             text: 'Gallery',
+    //             onPress: () => {
+    //                 launchImageLibrary({ mediaType: 'photo' }, (res) => {
+    //                     if (res.assets && res.assets.length > 0) {
+    //                         const file = res.assets[0];
+
+    //                         setTraining({
+    //                             ...training,
+    //                             proof: file.uri,
+    //                             fileName: file.fileName || 'image.jpg',
+    //                         });
+    //                     }
+    //                 });
+    //             },
+    //         },
+    //         { text: 'Cancel', style: 'cancel' },
+    //     ]);
+    // };
     const pickImage = () => {
-        Alert.alert('Upload Proof', 'Choose option', [
-            {
-                text: 'Camera',
-                onPress: () => {
-                    launchCamera({ mediaType: 'photo' }, (res) => {
-                        if (res.assets && res.assets.length > 0) {
-                            const file = res.assets[0];
+        setPickerModal(true);
+    };
+    const truncateFileName = (name) => {
+        if (!name) return '';
 
-                            setTraining({
-                                ...training,
-                                proof: file.uri,
-                                fileName: file.fileName || 'photo.jpg',
-                            });
-                        }
-                    });
-                },
-            },
-            {
-                text: 'Gallery',
-                onPress: () => {
-                    launchImageLibrary({ mediaType: 'photo' }, (res) => {
-                        if (res.assets && res.assets.length > 0) {
-                            const file = res.assets[0];
+        return name.length > 15
+            ? name.substring(0, 15) + '...'
+            : name;
+    };
+    const handleCamera = () => {
+        setPickerModal(false);
 
-                            setTraining({
-                                ...training,
-                                proof: file.uri,
-                                fileName: file.fileName || 'image.jpg',
-                            });
-                        }
-                    });
-                },
-            },
-            { text: 'Cancel', style: 'cancel' },
-        ]);
+        launchCamera({ mediaType: 'photo' }, (res) => {
+            if (res.assets?.length > 0) {
+                const file = res.assets[0];
+
+                setTraining({
+                    ...training,
+                    proof: file.uri,
+                    fileName: file.fileName || 'photo.jpg',
+                });
+            }
+        });
     };
 
+    const handleGallery = () => {
+        setPickerModal(false);
+
+        launchImageLibrary({ mediaType: 'photo' }, (res) => {
+            if (res.assets?.length > 0) {
+                const file = res.assets[0];
+
+                setTraining({
+                    ...training,
+                    proof: file.uri,
+                    fileName: file.fileName || 'image.jpg',
+                });
+            }
+        });
+    };
 
     const onDateChange = (event, selectedDate) => {
         setShowDatePicker(false);
@@ -185,7 +246,63 @@ const SiteRequire = () => {
                 </TouchableOpacity>
 
                 {/* CARD 1 */}
-                <View style={styles.trainingCard}>
+
+                {trainings.map((item) => (
+                    <TouchableOpacity
+                        key={item.id}
+                        style={styles.trainingCard}
+                        onPress={() =>
+                            navigation.navigate('TrainingDetails', {
+                                training: item,
+                            })
+                        }
+                    >
+                        <View style={styles.trainingHeader}>
+                            <View style={styles.iconBox}>
+                                <Image
+                                    source={require('../images/batch.png')}
+                                    style={{ width: 20, height: 20 }}
+                                />
+                            </View>
+
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.trainingName}>{item.title}</Text>
+
+                                <View style={styles.badge}>
+                                    <Text style={styles.badgeText}>{item.category}</Text>
+                                </View>
+                            </View>
+                        </View>
+
+                        {/* DATE + TIME */}
+                        <View style={styles.dateBox}>
+                            <View style={{ flexDirection: 'row' }}>
+                                <Image
+                                    source={require('../images/attendence.png')}
+                                    style={{ width: 20, height: 20 }}
+                                    tintColor="#1565C0"
+                                />
+                                <Text style={{ fontWeight: '500', marginLeft: 5 }}>
+                                    {item.date}
+                                </Text>
+                            </View>
+
+                            <View style={{ flexDirection: 'row', marginLeft: 20 }}>
+                                <Image
+                                    source={require('../images/leave.png')}
+                                    style={{ width: 20, height: 20 }}
+                                    tintColor="#1565C0"
+                                />
+                                <Text style={{ fontWeight: '500', marginLeft: 5 }}>
+                                    {item.time}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={styles.trainingDesc}>{item.description}</Text>
+                    </TouchableOpacity>
+                ))}
+                {/* <TouchableOpacity style={styles.trainingCard}>
                     <View style={styles.trainingHeader}>
                         <View style={styles.iconBox}>
                             <Image source={require('../images/batch.png')} style={{ width: 20, height: 20 }} />
@@ -202,7 +319,7 @@ const SiteRequire = () => {
                         </View>
                     </View>
 
-                    {/* DATE   leave */}
+                    
                     <View style={styles.dateBox}>
                         <View style={{ flexDirection: "row" }}>
                             <Image source={require('../images/attendence.png')}
@@ -218,7 +335,7 @@ const SiteRequire = () => {
                             <Image source={require('../images/leave.png')}
                                 style={{ width: 20, height: 20 }} tintColor={"#1565C0"} />
 
-                            <Text style={{ color: Colors.black, fontWeight: "500" }}> 10:00</Text>
+                            <Text style={{ color: Colors.black, fontWeight: "500" }}> 10:00 AM</Text>
                         </View>
 
                     </View>
@@ -226,10 +343,10 @@ const SiteRequire = () => {
                     <Text style={styles.trainingDesc}>
                         Comprehensive fire safety training covering emergency procedures, fire extinguisher use, and evacuation protocols.
                     </Text>
-                </View>
+                </TouchableOpacity>
 
-                {/* CARD 2 */}
-                <View style={styles.trainingCard}>
+               
+                <TouchableOpacity style={styles.trainingCard}>
                     <View style={styles.trainingHeader}>
                         <View style={styles.iconBox}>
                             <Image source={require('../images/batch.png')} style={{ width: 20, height: 20 }} />
@@ -261,7 +378,7 @@ const SiteRequire = () => {
                             <Image source={require('../images/leave.png')}
                                 style={{ width: 20, height: 20 }} tintColor={"#1565C0"} />
 
-                            <Text style={{ color: Colors.black, fontWeight: "500" }}> 14:30</Text>
+                            <Text style={{ color: Colors.black, fontWeight: "500" }}> 14:30 PM</Text>
                         </View>
 
                     </View>
@@ -270,7 +387,7 @@ const SiteRequire = () => {
                     <Text style={styles.trainingDesc}>
                         Workshop on maintaining hygiene standards in cleaning operations and industry best practices.
                     </Text>
-                </View>
+                </TouchableOpacity> */}
 
             </View>
         );
@@ -550,21 +667,21 @@ const SiteRequire = () => {
 
                             {/* TITLE */}
                             <View style={{
-                                flexDirection:"row",
-                                justifyContent:"space-between"
+                                flexDirection: "row",
+                                justifyContent: "space-between"
                             }}>
 
-                           
-                            <Text style={styles.modalTitle}>New Training</Text>
-                            <TouchableOpacity onPress={() =>
-                                 setShowTrainingModal(false)
-                                 }>
-                                <Image
-                                    source={require('../images/Button.png')}
-                                    style={{ width: 34, height: 34 }}
-                                />
-                            </TouchableOpacity>
-                             </View>
+
+                                <Text style={styles.modalTitle}>New Training</Text>
+                                <TouchableOpacity onPress={() =>
+                                    setShowTrainingModal(false)
+                                }>
+                                    <Image
+                                        source={require('../images/Button.png')}
+                                        style={{ width: 34, height: 34 }}
+                                    />
+                                </TouchableOpacity>
+                            </View>
                             <View style={styles.divider} />
 
                             {/* NAME */}
@@ -747,40 +864,59 @@ const SiteRequire = () => {
 
                             }]} onPress={pickImage}>
                                 {training.proof ? (
-                                    <View style={styles.fileRow}>
+                                    <>
+                                        <View style={styles.fileRow}>
+                                            <Image
+                                                source={require('../images/uploadProof.png')}
+                                                style={{ width: 20, height: 20 }}
+                                            />
 
-                                        {/* FILE ICON */}
-                                        {/* <Text style={{ fontSize: 20 }}>📄</Text> */}
- <Image
-                                            source={require('../images/uploadProof.png')} // your icon only
-                                            style={{
-                                                width: 20, height: 20,
-                                                //   marginTop: 20,
-                                            }}
-                                            // tintColor={Colors.grey}
+                                            <Text style={styles.fileName}>
+                                                {truncateFileName(training.fileName)}
+                                            </Text>
+                                        </View>
 
-                                        />
-                                        {/* FILE NAME */}
-                                        <Text style={styles.fileName}>
-                                            {training.fileName}
-                                        </Text>
+                                        {/* 🔥 ACTION BUTTONS */}
+                                        <View style={styles.actionRow}>
 
-                                    </View>
+                                            {/* VIEW */}
+                                            <TouchableOpacity
+                                                style={styles.smallBtn}
+                                                onPress={() => setPreviewModal(true)}
+                                            >
+                                                <Text style={styles.smallBtnText}>View</Text>
+                                            </TouchableOpacity>
+
+                                            {/* DELETE */}
+                                            <TouchableOpacity
+                                                style={[styles.smallBtn, { backgroundColor: '#FFEBEE' }]}
+                                                onPress={() =>
+                                                    setTraining({
+                                                        ...training,
+                                                        proof: null,
+                                                        fileName: '',
+                                                    })
+                                                }
+                                            >
+                                                <Text style={[styles.smallBtnText, { color: '#C62828' }]}>
+                                                    Delete
+                                                </Text>
+                                            </TouchableOpacity>
+
+                                        </View>
+                                    </>
                                 ) : (
-                                    <View style={{ flexDirection: "row", justifyContent: "center" }}>
+                                    <View style={{ flexDirection: "row" }}>
                                         <Image
-                                            source={require('../images/upload.png')} // your icon only
-                                            style={{
-                                                width: 20, height: 20,
-                                                //   marginTop: 20,
-                                            }}
+                                            source={require('../images/upload.png')}
+                                            style={{ width: 20, height: 20 }}
                                             tintColor={Colors.grey}
-
                                         />
                                         <Text style={{ color: Colors.grey }}> Choose file</Text>
                                     </View>
                                 )}
                             </TouchableOpacity>
+
 
                         </ScrollView>
 
@@ -941,6 +1077,62 @@ const SiteRequire = () => {
 
                     </TouchableOpacity>
                 </TouchableOpacity>
+            </Modal>
+            <Modal visible={pickerModal} transparent animationType="fade">
+                <View style={styles.centerOverlay}>
+                    <View style={styles.centerModal}>
+
+                        <Text style={styles.modalTitle}>Upload Proof</Text>
+
+                        {/* <TouchableOpacity style={styles.optionBtn} onPress={handleCamera}>
+                            <Text style={styles.optionText}>📷 Take Photo</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity style={styles.optionBtn} onPress={handleGallery}>
+                            <Text style={styles.optionText}>🖼 Choose from Gallery</Text>
+                        </TouchableOpacity> */}
+                        <TouchableOpacity style={styles.optionBtn} onPress={handleCamera}>
+                            <Image
+                                source={require('../images/profile.png')} // your icon
+                                style={{ width: 20, height: 20, marginRight: 10 }}
+                            />
+                            <Text style={styles.optionText}>Take Photo</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity style={styles.optionBtn} onPress={handleGallery}>
+                            <Image
+                                source={require('../images/payslip.png')} // your icon
+                                style={{ width: 20, height: 20, marginRight: 10 }}
+                            />
+                            <Text style={styles.optionText}>Choose from Gallery</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.cancelBtn1}
+                            onPress={() => setPickerModal(false)}
+                        >
+                            <Text style={{ color: 'red' }}>Cancel</Text>
+                        </TouchableOpacity>
+
+                    </View>
+                </View>
+            </Modal>
+            <Modal visible={previewModal} transparent animationType="fade">
+                <View style={styles.previewOverlay}>
+
+                    <TouchableOpacity
+                        style={styles.previewClose}
+                        onPress={() => setPreviewModal(false)}
+                    >
+                        <Text style={{ color: '#fff', fontSize: 18 }}>✕</Text>
+                    </TouchableOpacity>
+
+                    <Image
+                        source={{ uri: training.proof }}
+                        style={styles.previewImage}
+                        resizeMode="contain"
+                    />
+                </View>
             </Modal>
         </SafeAreaView>
     );
@@ -1398,13 +1590,17 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
 
-    cancelBtn: {
-        flex: 1,
-        backgroundColor: '#E5E7EB',
+    cancelBtn1: {
+        // flex: 1,
+        // backgroundColor: '#E5E7EB',
+        borderColor: "red",
+        borderWidth: 1,
+
         padding: 14,
         borderRadius: 12,
         marginRight: 10,
         alignItems: 'center',
+        marginTop: 10
     },
 
     submitBtn: {
@@ -1476,5 +1672,66 @@ const styles = StyleSheet.create({
         color: '#2563EB',
         fontWeight: '600',
     },
+    centerOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
 
+    centerModal: {
+        width: '85%',
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        padding: 20,
+    },
+
+    optionBtn: {
+        padding: 14,
+        borderRadius: 10,
+        backgroundColor: '#F5F5F5',
+        marginTop: 10,
+        flexDirection: "row"
+    },
+
+    optionText: {
+        fontWeight: '600',
+    },
+
+    actionRow: {
+        flexDirection: 'row',
+        marginTop: 10,
+    },
+
+    smallBtn: {
+        backgroundColor: '#E3F2FD',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
+        marginRight: 8,
+    },
+
+    smallBtnText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#1565C0',
+    },
+
+    previewOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.9)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    previewImage: {
+        width: '90%',
+        height: '70%',
+    },
+
+    previewClose: {
+        position: 'absolute',
+        top: 50,
+        right: 20,
+    },
 });

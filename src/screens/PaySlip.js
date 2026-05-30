@@ -7,6 +7,8 @@ import {
   FlatList,
   TouchableOpacity,
   Image,
+  Platform,
+  Alert
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../assets/colors';
@@ -205,8 +207,8 @@ const styles = StyleSheet.create({
   },
 
   badgeText: {
-    color: Colors.lightBlue,
-    backgroundColor:"#E3F2FD",
+    color: '#1B5E20',
+    backgroundColor:"#E8F5E9",
     fontWeight: '600',
     padding:10,
     borderRadius:15,

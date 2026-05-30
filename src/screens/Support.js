@@ -32,7 +32,8 @@ const Support = () => {
             date: 'Submitted 02 Mar 2026',
             dept: 'HR — Payroll Dept.',
             color: '#1976D2',
-            bg: '#E3F2FD',
+            bg: '#E8F5E9',
+               icon: require('../images/issue.png'),
         },
         {
             id: 'SUP-00131',
@@ -43,7 +44,8 @@ const Support = () => {
             date: 'Submitted 28 Feb 2026',
             dept: '',
             color: '#2E7D32',
-            bg: '#E8F5E9',
+            bg: '#FFF3E0',
+            icon: require('../images/leaveAtten.png'),
         },
     ];
     const categoryData = [
@@ -123,12 +125,18 @@ const Support = () => {
 
 
 
-                    <View>
+                    <View style={{ backgroundColor: item.bg || '#fff', padding: 10, borderRadius: 10,
+                        width:"50",
+                        height:"50",
+                        marginTop:10,
+                        marginRight:10,
+
+                     }}>
 
                         <Image
-                            source={require('../images/leaveAtten.png')} // your icon only
+                            source={item.icon}
                             style={{
-                                width: 25, height: 25, marginTop: 10, marginRight: 10,
+                                width: 25, height: 25,margin:3
                             }}
 
                         />
@@ -144,12 +152,14 @@ const Support = () => {
                                 
                              }}> */}
                             <View style={{ flexDirection: "row" }}>
+                                
                                 <Text style={{
                                     color: Colors.grey,
                                     fontSize: 12,
                                     backgroundColor: "#E8E8E8",
                                     padding: 5, borderRadius: 15,
-                                    fontWeight: "700"
+                                    marginTop:3,
+                                    fontWeight: "700",marginRight:5
 
                                 }}>{item.id}</Text>
                                 <Text style={{
@@ -164,9 +174,13 @@ const Support = () => {
                         
 
                             <View 
-                            style={[styles.badge, { backgroundColor: badgeBg }]}
+                            style={[styles.badge, { backgroundColor: badgeBg,
+                               
+                             }]}
                             >
-                                <Text style={[styles.badgeText, { color: badgeText }]}>
+                                <Text style={[styles.badgeText, { color: badgeText,
+                                   
+                                 }]}>
                                     {item.status}
                                 </Text>
                             </View>
@@ -208,7 +222,9 @@ const Support = () => {
         <SafeAreaView style={styles.container}>
 
             {/* 🔹 HEADER */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' ,
+                backgroundColor:Colors.white
+            }}>
                 <View style={styles.header}>
                     {/* <TouchableOpacity style={styles.backBtn}>
           <Text style={{ fontSize: 18 }}>←</Text>
@@ -329,8 +345,16 @@ const Support = () => {
                 transparent
                 animationType="slide"
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalContainer}>
+                <TouchableOpacity
+  style={styles.modalOverlay}
+  activeOpacity={1}
+  onPress={() => setModalVisible(false)}
+>
+                    <TouchableOpacity
+    activeOpacity={1}
+    style={styles.modalContainer}
+    onPress={() => {}} // prevent closing when clicking inside
+  >
 
                         {/* HANDLE */}
                         <View style={styles.dragHandle} />
@@ -437,8 +461,8 @@ const Support = () => {
                             <Text style={styles.submitText}>Submit Request</Text>
                         </TouchableOpacity>
 
-                    </View>
-                </View>
+                    </TouchableOpacity>
+                </TouchableOpacity>
             </Modal>
         </SafeAreaView>
 
@@ -456,7 +480,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
+        marginTop:20,
         // justifyContent: 'space-between',
+        backgroundColor:Colors.white
     },
     divider: {
         height: 1,
@@ -505,6 +531,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         borderBottomWidth: 1,
         borderColor: 'transparent',
+        backgroundColor:Colors.white
     },
 
     tab: {
@@ -527,7 +554,7 @@ const styles = StyleSheet.create({
         height: 2,
         width: '60%',
         backgroundColor: Colors.primary,
-        marginTop: 6,
+        marginTop: 10,
     },
 
     banner: {

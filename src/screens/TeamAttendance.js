@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
 import {
   View,
   Text,
@@ -12,6 +13,8 @@ import {
 } from 'react-native';
 import { Colors } from '../assets/colors';
 import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import LinearGradient from 'react-native-linear-gradient';
 const DATA = [
   { id: '1', name: 'Mohan Lal', emp: 'EMP001', gender: 'Male', dept: 'Housekeeping', status: 'Absent', checkedOut: false },
@@ -34,6 +37,22 @@ const TeamAttendance = () => {
   const [showReplaceModal, setShowReplaceModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
+
+
+
+  const [empId, setempId] = useState(null);
+  
+
+  useEffect(() => {
+    const loadempId = async () => {
+      const empId = await AsyncStorage.getItem('@empId');
+      setempId(empId);
+      console.log('empId--->:', empId);
+    };
+    loadempId();
+  }, []);
+
+
   const [form, setForm] = useState({
     empId: '',
     name: '',
@@ -51,7 +70,7 @@ const TeamAttendance = () => {
       <View style={[
         styles.card,
         {
-          borderLeftColor: item.status === 'Absent' ? Colors.pink : "#43A047",
+          borderLeftColor: item.status != 'Absent' ? Colors.pink : "#43A047",
         },
       ]}>
 
@@ -96,11 +115,15 @@ const TeamAttendance = () => {
               <Text style={{ color: '#2E7D32', fontWeight: '600' }}>Present</Text>
             </View>
           )} */}
-          {item.status === 'Absent' ? (
+          {item.status != 'Absent' ? (
             <View style={[styles.absentBadge, {
               marginTop: -10
             }]}>
-              <Text style={styles.absentText}>Absent</Text>
+              <Text style={{
+                color: '#C62828',
+                fontSize: 14,
+                fontWeight: "600",
+              }}>Absent</Text>
             </View>
           ) : item.checkedOut ? (
             <View style={{
@@ -372,10 +395,10 @@ const TeamAttendance = () => {
 
         }]}>
           <TouchableOpacity
-            onPress={() =>
-            //  navigation.navigate('SiteRequire')
-            { }
-            }
+            // onPress={() =>
+            // //  navigation.navigate('SiteRequire')
+            // { }
+            // }
             style={[
               styles.tabBtn,
             ]}
@@ -420,8 +443,50 @@ const TeamAttendance = () => {
               Team Attendance
             </Text>
           </TouchableOpacity>
+
+
+
+
         </View>
 
+        {
+          empId === 'WXXM003' &&
+
+          <View style={styles.stepBox}>
+            <View style={styles.stepItem}>
+              <View style={styles.activeCircle}>
+                {/* <Text style={styles.stepNum}>1</Text> */}
+                <Image
+                  source={require('../images/crt.png')} // your icon only
+                  style={{
+                    width: 15, height: 15,
+
+                  }}
+
+                />
+              </View>
+              <Text style={styles.stepText}>Supervisor Check-In</Text>
+            </View>
+
+            <View style={styles.line} />
+
+            <View style={styles.stepItem}>
+              <View style={styles.inactiveCircle}>
+                <Text style={styles.stepNum}>2</Text>
+              </View>
+              <Text style={styles.stepText}>Team Attendance</Text>
+            </View>
+
+            <View style={styles.line1} />
+
+            <View style={styles.stepItem}>
+              <View style={styles.inactiveCircle1}>
+                <Text style={styles.stepNum}>3</Text>
+              </View>
+              <Text style={styles.stepText}>Supervisor Check-Out</Text>
+            </View>
+          </View>
+        }
       </View>
       {/* SUMMARY CARD */}
       <View style={styles.summaryCard}>
@@ -491,8 +556,8 @@ const TeamAttendance = () => {
         </View>
 
         <View style={styles.statsRow}>
-          {renderStat('0', 'Present', '#E8F5E9', '#43A047')}
-          {renderStat('8', 'Absent', '#FFEBEE', '#C62828')}
+          {renderStat('8', 'Present', '#E8F5E9', '#43A047')}
+          {renderStat('0', 'Absent', '#FFEBEE', '#C62828')}
           {renderStat('0', 'Checked Out', '#E3F2FD', '#1565C0')}
           {renderStat('0', 'Replaced', '#FFF3E0', '#E65100')}
         </View>
@@ -560,15 +625,15 @@ const TeamAttendance = () => {
             marginTop: 10,
           }]} />
           {/* STATS */}
-          <View style={styles.statsRow}>
+          {/* <View style={styles.statsRow}>
             {renderStat('8', 'TOTAL', '#E3F2FD', '#1565C0')}
             {renderStat('0', 'PRESENT', '#E8F5E9', '#2E7D32')}
             {renderStat('8', 'ABSENT', '#FFEBEE', '#C62828')}
             {renderStat('0', 'REPLACED', '#FFF3E0', '#EF6C00')}
-          </View>
+          </View> */}
 
           {/* INFO BOX */}
-          <View style={styles.infoBox}>
+          {/* <View style={styles.infoBox}>
             <Image
               source={require('../images/Icon-4.png')}
               style={{ width: 20, height: 20, marginRight: 5 }}
@@ -577,9 +642,9 @@ const TeamAttendance = () => {
             <Text style={styles.infoText}>
               0 of 8 workers marked present. 8 absent.
             </Text>
-          </View>
-          <Text style={{ fontSize: 14, color: '#C62828', marginTop: 5, fontWeight: 'bold' }}>
-            ● {'Absent (8)'}
+          </View> */}
+          <Text style={{ fontSize: 14, color: '#1B5E20', marginTop: 10, fontWeight: 'bold' }}>
+            ● {'Present (8)'}
           </Text>
 
           {/* LIST */}
@@ -618,13 +683,13 @@ const TeamAttendance = () => {
                 </View>
 
                 <View style={{
-                  borderColor: '#FFCDD2',
+                  borderColor: '#A5D6A7',
                   paddingHorizontal: 10,
                   paddingVertical: 4,
                   borderRadius: 20,
-                  backgroundColor: "#FFEBEE"
+                  backgroundColor: Colors.white
                 }}>
-                  <Text style={styles.absentText}>Absent</Text>
+                  <Text style={styles.absentText}>Present</Text>
                 </View>
               </View>
             )}
@@ -745,9 +810,9 @@ const TeamAttendance = () => {
             {/* INPUTS */}
             <View style={{
               flexDirection: "row",
-              marginBottom:10
+              marginBottom: 10
             }}>
-              <Image source={require('../images/profile.png')} style={{ width: 20, height: 20, marginRight: 5, marginTop: 10 }}  tintColor={"#E65100"}/>
+              <Image source={require('../images/profile.png')} style={{ width: 20, height: 20, marginRight: 5, marginTop: 10 }} tintColor={"#E65100"} />
 
               <Text style={styles.label}>Replacement Employee ID</Text>
               <Text style={{
@@ -759,9 +824,9 @@ const TeamAttendance = () => {
               style={styles.input}
               onChangeText={(t) => setForm({ ...form, empId: t })}
             />
- <View style={{
+            <View style={{
               flexDirection: "row",
-              marginBottom:10
+              marginBottom: 10
             }}>
               <Image source={require('../images/profile.png')} style={{ width: 20, height: 20, marginRight: 5, marginTop: 10 }} tintColor={"#E65100"} />
 
@@ -776,14 +841,15 @@ const TeamAttendance = () => {
               onChangeText={(t) => setForm({ ...form, name: t })}
             />
 
-             <View style={{
+            <View style={{
               flexDirection: "row",
-              marginBottom:10
+              marginBottom: 10
             }}>
-              <Image source={require('../images/profile.png')} style={{ width: 20, height: 20, marginRight: 5, marginTop: 10,
+              <Image source={require('../images/profile.png')} style={{
+                width: 20, height: 20, marginRight: 5, marginTop: 10,
 
-               }}
-               tintColor={"#E65100"} />
+              }}
+                tintColor={"#E65100"} />
 
               <Text style={styles.label}>Designation</Text>
               <Text style={{
@@ -797,20 +863,23 @@ const TeamAttendance = () => {
             />
 
             {/* BUTTONS */}
-            <View style={styles.bottomRow}>
+            <View style={styles.bottomRow1}>
               <TouchableOpacity
                 style={styles.cancelBtn}
                 onPress={() => setShowReplaceModal(false)}
               >
                 <Text style={{
-                  color:Colors.black,
-                  fontWeight:"600",
-                  fontSize:16
-                
+                  color: Colors.black,
+                  fontWeight: "600",
+                  fontSize: 16
+
                 }}>Cancel</Text>
               </TouchableOpacity>
 
-              {/* <TouchableOpacity style={styles.submitBtn}>
+              <TouchableOpacity style={styles.submitBtn}
+                onPress={() => setShowReplaceModal(false)}
+
+              >
                 <Image source={require('../images/replace.png')} style={{ width: 20, height: 20, marginRight: 5 }}
                   tintColor={Colors.white}
                 />
@@ -818,17 +887,23 @@ const TeamAttendance = () => {
                 <Text style={{ color: '#fff', fontWeight: '700' }}>
                   Add Replacement
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity>
+              {/* <TouchableOpacity activeOpacity={0.8} 
+            //  onPress={handlePress}
+             >
+              
               <LinearGradient
-  colors={['#E65100', '#FFB74D']}
-  start={{ x: 0, y: 1 }}
-  end={{ x: 1, y: 0 }} // 👈 135deg approx
-  style={styles.submitBtn}
->
-  <Text style={{ color: '#fff', fontWeight: '700' }}>
-    Add Replacement
-  </Text>
-</LinearGradient>
+                colors={['#E65100', '#FFB74D']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }} // 👈 135deg approx
+                style={styles.submitBtn}
+                onPress={() => console.log('Add Replacement pressed')}
+              >
+                <Text style={{ color: '#fff', fontWeight: '700' }}>
+                  Add Replacement
+                </Text>
+              </LinearGradient>
+              </TouchableOpacity> */}
             </View>
 
           </View>
@@ -1144,7 +1219,7 @@ const styles = StyleSheet.create({
   },
 
   absentText: {
-    color: '#C62828',
+    color: '#1B5E20',
     fontSize: 14,
     fontWeight: "600",
 
@@ -1278,9 +1353,9 @@ const styles = StyleSheet.create({
   absentCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF5F5',
+    backgroundColor: '#E8F5E9',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#A5D6A7',
     padding: 12,
     borderRadius: 12,
     marginBottom: 10,
@@ -1466,8 +1541,9 @@ const styles = StyleSheet.create({
     padding: 12,
   },
 
-  bottomRow: {
+  bottomRow1: {
     flexDirection: 'row',
+    marginTop: 20
   },
 
   cancelBtn: {
@@ -1477,14 +1553,79 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     marginRight: 10,
+
   },
 
   submitBtn: {
     flex: 1,
-    backgroundColor: '#E651004D',
+    backgroundColor: '#E65100',
     padding: 14,
     borderRadius: 12,
     alignItems: 'center',
     flexDirection: "row", justifyContent: "center"
+  },
+
+  stepBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+    justifyContent: 'space-between',
+    backgroundColor: '#F7F8FA',
+    padding: 10,
+    borderRadius: 12,
+  },
+
+  stepItem: {
+    alignItems: 'center',
+    width: 90,
+  },
+
+  activeCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#43A047',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  inactiveCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  inactiveCircle1: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#E0E0E0",
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  stepNum: {
+    color: '#fff',
+  },
+
+  stepText: {
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 4,
+    color: '#666',
+  },
+  line: {
+    height: 3,
+    flex: 1,
+    backgroundColor: '#43A047',
+
+  },
+  line1: {
+    height: 3,
+    flex: 1,
+    backgroundColor: '#ccc',
   },
 });

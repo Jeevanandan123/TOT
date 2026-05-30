@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   TextInput,
   TouchableOpacity,
+  Image
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../assets/colors';
@@ -35,6 +36,9 @@ const Input = ({ label, secure, toggle, value, onChange }) => (
           name={secure ? 'eye-off' : 'eye'}
           size={20}
           color="#888"
+          style={{
+            marginRight:5
+          }}
         />
       </TouchableOpacity>
     </View>
@@ -58,10 +62,19 @@ const ChangePassword = () => {
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Change Password</Text>
-      </View>
+  
+        <View style={styles.header}>
+                    <TouchableOpacity onPress={() => navigation.goBack()}>
+                      <Image
+                        source={require('../images/back.png')}
+                        style={{ width: 22, height: 22,
+                           marginTop:20
+                         }}
+                      />
+                    </TouchableOpacity>
+            
+                    <Text style={styles.headerTitle}>Change Password</Text>
+                  </View>
   <View style={
         {
     height: 1,
@@ -103,7 +116,15 @@ const ChangePassword = () => {
       </View>
 
       {/* BUTTON */}
-      <TouchableOpacity style={styles.btn}>
+      <TouchableOpacity 
+      onPress={
+
+
+        ()=>{
+          navigation.navigate('ChangeSuccess')
+        }
+      }
+      style={styles.btn}>
         <Text style={styles.btnText}>Save Password</Text>
       </TouchableOpacity>
 
@@ -124,10 +145,17 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: Colors.white,
+    padding: 16,
+   backgroundColor:Colors.white
+    
   },
 
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginLeft: 10,
+     marginTop:20
+  },
   title: {
     fontSize: 18,
     fontWeight: '700',
@@ -139,7 +167,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.white,
     borderRadius: 14,
-    padding: 14,
+    padding: 5,
     borderWidth: 1,
     borderColor: Colors.border,
   },

@@ -21,17 +21,17 @@ import Feather from 'react-native-vector-icons/Feather';
 import { useToast } from 'react-native-toast-notifications';
 import axios from 'axios';
 import { APPURL, getHeaders, createApiClient } from '../config/general';
-
+import { MOCK_USERS } from '../config/mockUsers';
 const LoginScreen = () => {
   const toast = useToast();
-  const [employeeId, setEmployeeId] = useState('');
+  const [empId, setEmployeeId] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigation = useNavigation();
 
   useEffect(() => {
-    // checkAuthStatus();
+    checkAuthStatus();
   }, []);
 
   const checkAuthStatus = async () => {
@@ -47,104 +47,156 @@ const LoginScreen = () => {
     }
   };
 
-const handleLogin = async () => {
-  if (!employeeId || !password) {
-    toast.show('Please enter Employee ID and Password', {
-      type: 'danger',
-    });
-    return;
-  }
 
-  setLoading(true);
+  // const handleLogin = async () => {
+  //   // ✅ 1. VALIDATION FIRST (NO LOADING HERE)
+  //   if (!empId || !password) {
+  //     toast.show('Please enter Employee ID and Password', {
+  //       type: 'danger',
+  //     });
+  //     return;
+  //   }
 
-  try {
-    const apiClient = createApiClient();
+  //   // ✅ 2. START LOADING AFTER VALIDATION
+  //   setLoading(true);
 
-    let payload = {
-      empId: employeeId,
-      password: password
-    };
+  //   try {
+  //     // 🔥 MOCK LOGIN
+  //     const user = MOCK_USERS.find(
+  //       (u) => u.empId === empId && u.password === password
+  //     );
 
-    const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
+  //     if (!user) {
+  //       toast.show('Invalid credentials', {
+  //         type: 'danger',
+  //       });
+  //       return;
+  //     }
 
-    const { access_token, employee } = response.data;
+  //     // ✅ STORE DATA
+  //     await AsyncStorage.setItem('@auth_token', 'dummy-token');
+  //     await AsyncStorage.setItem('@user_data', JSON.stringify(user));
+  //     await AsyncStorage.setItem('@user_role', user.role);
 
-    // store
-    await AsyncStorage.setItem('@auth_token', access_token);
-    await AsyncStorage.setItem('@empId', employee.empId);
-    await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
+  //     // ✅ SUCCESS TOAST (optional)
+  //     // toast.show('Login successful', {
+  //     //   type: 'success',
+  //     // });
 
-    // ✅ 🔥 CHECK PASSWORD FLAG
-    const isUpdated = await AsyncStorage.getItem('@password_updated');
+  //     // 🔁 NAVIGATION
+  //     navigation.replace('DashboardScreen');
 
-    if (!isUpdated) {
-      navigation.replace('UpdatePassword', {
-        employeeId: employee.empId,
+  //   } catch (error) {
+  //     toast.show('Something went wrong', {
+  //       type: 'danger',
+  //     });
+  //   } finally {
+  //     // ✅ ALWAYS STOP LOADING
+  //     setLoading(false);
+  //   }
+  // };
+
+  const handleLogin = async () => {
+    if (!empId || !password) {
+      toast.show('Please enter Employee ID and Password', {
+        type: 'danger',
       });
-    } else {
-      navigation.replace('DashboardScreen');
+      return;
     }
 
-  } catch (error) {
-    toast.show(
-      error?.response?.data?.message || 'Login failed',
-      { type: 'danger' }
-    );
-  } finally {
-    setLoading(false);
-  }
-};
-//   const handleLogin = async () => {
-//   if (!employeeId || !password) {
-//     toast.show('Please enter Employee ID and Password', {
-//       type: 'danger',
-//     });
-//     return;
-//   }
+    setLoading(true);
 
-//   setLoading(true);
+    try {
+      const apiClient = createApiClient();
 
-//   try {
-    
+      let payload = {
+        empId: empId,
+        password: password
+      };
 
-//     // Using the API client (Recommended)
-//     const apiClient = createApiClient();
-//     let payload = {
-//       empId: employeeId,
-//       password: password
-//     };
-//     console.log("payload-->",payload)
+      const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
 
-//     const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
-//     console.log("APPURL.ENDPOINTS.LOGIN-->",APPURL.ENDPOINTS.LOGIN)
-//     console.log('response.data.message--->:', response.data.message);
+      const { access_token, employee } = response.data;
 
-//     const { access_token, employee } = response.data;
+      // store
+      await AsyncStorage.setItem('@auth_token', access_token);
+      await AsyncStorage.setItem('@empId', employee.empId);
+      await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
 
-//     // STORE DATA
-//     await AsyncStorage.setItem('@auth_token', access_token);
-//     await AsyncStorage.setItem('@empId', employee.empId);
-//     await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
+      // ✅ 🔥 CHECK PASSWORD FLAG
+      // const isUpdated = await AsyncStorage.getItem('@password_updated');
 
-//     toast.show( response?.data?.message ||'Login Successful', {
-//       type: 'success',
-//     });
+      // if (!isUpdated) {
+      //   navigation.replace('UpdatePassword', {
+      //     employeeId: employee.empId,
+      //   });
+      // } else {
+      //   navigation.replace('DashboardScreen');
+      // }
+        navigation.replace('DashboardScreen');
 
-//     navigation.replace('UpdatePassword',{
-//       employeeId: employee.empId,
-//     });
 
-//   } catch (error) {
-//     console.log('ERROR-->:', error?.response?.data || error.message);
+    } catch (error) {
+      console.log("error-->",error)
+      toast.show(
+        error?.response?.data?.message || 'Login failed',
+        { type: 'danger' }
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+  //   const handleLogin = async () => {
+  //   if (!employeeId || !password) {
+  //     toast.show('Please enter Employee ID and Password', {
+  //       type: 'danger',
+  //     });
+  //     return;
+  //   }
 
-//     toast.show(
-//       error?.response?.data?.message || 'Login failed',
-//       { type: 'danger' }
-//     );
-//   } finally {
-//     setLoading(false);
-//   }
-// };
+  //   setLoading(true);
+
+  //   try {
+
+
+  //     // Using the API client (Recommended)
+  //     const apiClient = createApiClient();
+  //     let payload = {
+  //       empId: employeeId,
+  //       password: password
+  //     };
+  //     console.log("payload-->",payload)
+
+  //     const response = await apiClient.post(APPURL.ENDPOINTS.LOGIN, payload);
+  //     console.log("APPURL.ENDPOINTS.LOGIN-->",APPURL.ENDPOINTS.LOGIN)
+  //     console.log('response.data.message--->:', response.data.message);
+
+  //     const { access_token, employee } = response.data;
+
+  //     // STORE DATA
+  //     await AsyncStorage.setItem('@auth_token', access_token);
+  //     await AsyncStorage.setItem('@empId', employee.empId);
+  //     await AsyncStorage.setItem('@user_data', JSON.stringify(employee));
+
+  //     toast.show( response?.data?.message ||'Login Successful', {
+  //       type: 'success',
+  //     });
+
+  //     navigation.replace('UpdatePassword',{
+  //       employeeId: employee.empId,
+  //     });
+
+  //   } catch (error) {
+  //     console.log('ERROR-->:', error?.response?.data || error.message);
+
+  //     toast.show(
+  //       error?.response?.data?.message || 'Login failed',
+  //       { type: 'danger' }
+  //     );
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
 
   return (
@@ -186,7 +238,7 @@ const handleLogin = async () => {
             <TextInput
               style={styles.input}
               placeholder="TOT-WC-0042"
-              value={employeeId}
+              value={empId}
               onChangeText={setEmployeeId}
             />
 

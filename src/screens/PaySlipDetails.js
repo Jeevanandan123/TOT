@@ -11,75 +11,100 @@ import {
 import { Colors } from '../assets/colors';
 import { Fonts } from '../assets/fonts';
 import Feather from 'react-native-vector-icons/Feather';
+import { useNavigation } from '@react-navigation/native';
 
 
 const PaySlipDetails = () => {
+        const navigation = useNavigation();
 
-    const Info = ({ label, value }) => (
-  <View style={styles.infoBox}>
-    <Text style={styles.infoLabel}>{label}</Text>
-    <Text style={styles.infoValue}>{value}</Text>
-  </View>
-);
+  const Info = ({ label, value }) => (
+    <View style={styles.infoBox}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue}>{value}</Text>
+    </View>
+  );
 
-const Row = ({ label, value, bold, red }) => (
-  <View style={styles.rowBetween}>
-    <Text style={[styles.rowLabel, bold && styles.bold]}>
-      {label}
-    </Text>
-    <Text
-      style={[
-        styles.rowValue,
-        bold && styles.bold,
-        red && { color: 'red' },
-      ]}
-    >
-      {value}
-    </Text>
-  </View>
-);
+  const Row = ({ label, value, bold, red }) => (
+    <View style={styles.rowBetween}>
+      <Text style={[styles.rowLabel, bold && styles.bold]}>
+        {label}
+      </Text>
+      <Text
+        style={[
+          styles.rowValue,
+          bold && styles.bold,
+          red && { color: 'red' },
+        ]}
+      >
+        {value}
+      </Text>
+    </View>
+  );
   return (
     <SafeAreaView style={styles.container}>
 
       {/* 🔹 HEADER */}
       <View style={styles.header}>
         {/* 👉 replace with back icon */}
-        {/* <Text style={styles.back}>{'‹'}</Text> */}
+        {/* <Text style={styles.back}>{'‹'}</Text>
 
-        <Text style={styles.headerTitle}>February 2026</Text>
+        <Text style={styles.headerTitle}>February 2026</Text> */}
+        <View style={[styles.row, {
+          marginTop: 20,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }]}>
+          {/* <Text style={{ fontSize: 20 }}>🏢</Text> */}
+          <TouchableOpacity
+            // style={styles.back}
+            style={styles.backBtn}
+            onPress={() => {
+              navigation.goBack();
+            }}
+          >
+            <Image
+              source={require('../images/back.png')} // your icon only
+              style={{
+                width: 20, height: 20, marginRight: 10
+                //   marginTop: 20,
+              }}
 
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}> February 2026</Text>
+        </View>
         {/* 👉 replace with download icon */}
         <TouchableOpacity style={styles.downloadIcon}>
           <Feather
-                             name={'download'}
-                             size={20}
-                             color={Colors.primary}
-                           />
+            name={'download'}
+            size={20}
+            color={Colors.primary}
+          />
         </TouchableOpacity>
       </View>
-  <View style={
+      <View style={
         {
-    height: 1,
-    backgroundColor: Colors.grey, // was #E5E5E5
-    opacity: 0.3,
+          height: 1,
+          backgroundColor: Colors.grey, // was #E5E5E5
+          opacity: 0.3,
         }
       } />
       <ScrollView showsVerticalScrollIndicator={false}>
-        
+
         {/* 🔹 COMPANY CARD */}
         <View style={styles.companyCard}>
           <View style={styles.companyRow}>
-            
+
             {/* 👉 replace with logo */}
             <View style={styles.logoBox}>
               {/* <Text style={{ color: '#fff' }}>💧</Text> */}
-               <Image
-                        source={require('../images/flood.png')} // your icon only
-                        style={{
-                          width: 30, height: 30, borderRadius: 15
-                        }}
-              
-                      />
+              <Image
+                source={require('../images/flood.png')} // your icon only
+                style={{
+                  width: 30, height: 30, borderRadius: 15
+                }}
+
+              />
 
             </View>
 
@@ -158,11 +183,11 @@ const Row = ({ label, value, bold, red }) => (
       {/* 🔹 FIXED BUTTON */}
       <TouchableOpacity style={styles.bottomBtn}>
 
-          <Feather
-                             name={'download'}
-                             size={20}
-                             color={Colors.white}
-                           />
+        <Feather
+          name={'download'}
+          size={20}
+          color={Colors.white}
+        />
         <Text style={styles.bottomText}> Download PDF</Text>
       </TouchableOpacity>
 
@@ -195,12 +220,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    marginTop:10
+    // marginTop: 10
   },
 
   downloadIcon: {
     backgroundColor: '#E3F2FD',
-    marginTop:10,
+    marginTop: 15,
     padding: 10,
     borderRadius: 20,
   },
@@ -241,13 +266,13 @@ const styles = StyleSheet.create({
 
   smallText: {
     fontSize: 12,
-    color:Colors.grey,
+    color: Colors.grey,
   },
 
   valueText: {
     fontSize: 13,
     fontWeight: '500',
-    color:Colors.grey,
+    color: Colors.grey,
 
   },
 

@@ -18,10 +18,19 @@ import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../assets/colors';
 
 const MoreDetails = () => {
+  // const [empId, setempId] = useState(null);
+  const [empId, setEmpId] = useState(null);
 
   const navigation = useNavigation();
-
-
+  
+  useEffect(() => {
+    const loadempId = async () => {
+      const empId = await AsyncStorage.getItem('@empId');
+      setEmpId(empId);
+      console.log('empId--->:', empId);
+    };
+    loadempId();
+  }, []);
 
   const renderItem = (label, icon, route) => (
     <TouchableOpacity
@@ -49,10 +58,17 @@ const MoreDetails = () => {
         else if (route === 'Support') {
           navigation.navigate('More'); // ✅ correct
         }
+
+         else if (route === 'Inventory') {
+          navigation.navigate('SiteStock'); // ✅ correct
+        }
       }}
     >
       <View style={styles.iconBox}>
-        <Image source={icon} style={{ width: 22, height: 22 }} />
+        <Image source={icon} style={{ width: 22, height: 22 }}
+        
+        tintColor={route == 'Inventory' ? Colors.grey:null}
+        />
       </View>
 
       <Text style={styles.itemText}>{label}</Text>
@@ -109,8 +125,27 @@ const MoreDetails = () => {
         {/* ITEMS */}
         {renderItem('Leave', require('../images/attendence.png'), 'Leave')}
         {renderItem('Payslip', require('../images/payslip.png'), 'Payslip')}
-        {renderItem('Tasks', require('../images/task.png'), 'Tasks')}
-        {renderItem('Support', require('../images/support.png'), 'Support')}
+
+{
+  empId != 'WXXM003' && (
+    <>
+      {renderItem('Tasks', require('../images/task.png'), 'Tasks')}
+     
+    </>
+  )
+}
+
+     
+{
+  empId  === 'WXXM003' &&(
+    <>
+        {renderItem('Inventory', require('../images/ruby.png'), 'Inventory')}
+        </>
+  )
+}
+
+         {renderItem('Support', require('../images/support.png'), 'Support')}
+
 
 
       </View>

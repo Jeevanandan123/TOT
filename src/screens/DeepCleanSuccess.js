@@ -71,7 +71,9 @@ const DeepCleanSuccess = () => {
                                         // style={styles.back}
                                         style={styles.backBtn}
                                         onPress={() => {
-                                            navigation.goBack();
+                                            // navigation.goBack();
+                        navigation.navigate('TodayTasks')
+
                                         }}
                                     >
                                         <Image
@@ -89,7 +91,10 @@ const DeepCleanSuccess = () => {
                                             marginTop: 10,
                                         }}
                                         onPress={() => {
-                                            navigation.goBack();
+                                            // navigation.goBack();
+                        navigation.navigate('TodayTasks')
+
+
                                         }}>
                                         <Text style={styles.title}>Cafeteria Deep Clean</Text>
                                     </TouchableOpacity>
@@ -132,7 +137,11 @@ const DeepCleanSuccess = () => {
                 {/* BUTTON */}
                 <TouchableOpacity
                     style={styles.button}
-                    onPress={() => navigation.goBack()}
+                    onPress={() => 
+                        // navigation.goBack()
+                        navigation.navigate('TodayTasks')
+                    }
+
                 >
                     <Text style={styles.buttonText}>Back to Tasks</Text>
                 </TouchableOpacity>

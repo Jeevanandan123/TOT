@@ -102,7 +102,9 @@ const SiteManagement = () => {
           </TouchableOpacity>
 
           <TouchableOpacity
-         
+         onPress={() => 
+                 navigation.navigate('TeamAttendance')
+          }
             style={styles.disabledTab}
           >
             <Image

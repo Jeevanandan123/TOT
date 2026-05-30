@@ -11,8 +11,11 @@ import {
 import { Calendar } from 'react-native-calendars';
 import { Colors } from '../assets/colors';
 import { Fonts } from '../assets/fonts';
+import { useNavigation } from '@react-navigation/native';
 
 const Attendance = () => {
+    const navigation = useNavigation();
+  
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -21,17 +24,7 @@ const Attendance = () => {
         <View style={styles.header}>
           <Text style={styles.headerTitle}>My Attendance</Text>
 
-          <View style={styles.gpsBox}>
-            {/* 👉 replace with your GPS icon */}
-             <Image
-                  source={require('../images/location.png')} // your icon only
-                  style={{
-                    width: 15, height: 15,marginTop:3,marginLeft:3,marginRight:3
-                  }}
-
-                />
-            <Text style={styles.gpsText}>GPS Active</Text>
-          </View>
+         
         </View>
         <View style={styles.divider} />
 
@@ -95,11 +88,15 @@ const Attendance = () => {
             <Text style={styles.location}>Koramangala, Bengaluru</Text>
           </View>
           {/* BUTTON */}
-          <TouchableOpacity style={styles.button}>
+          <TouchableOpacity 
+          onPress={()=>{
+            navigation.navigate('FaceCheckIn');
+          }}
+          style={styles.button}>
             <Image
               source={require('../images/Icon-6.png')} // your icon only
               style={{
-                width: 18, height: 18, margin: 5,
+                width: 23, height: 23, margin: 5,
               }}
 
             />
@@ -125,15 +122,19 @@ const Attendance = () => {
               todayTextColor: Colors.primary,
             }}
             markedDates={{
-              '2026-03-02': { selected: true, selectedColor: Colors.success },
-              '2026-03-03': { selected: true, selectedColor: Colors.success },
-              '2026-03-04': { selected: true, selectedColor: Colors.success },
-              '2026-03-05': { selected: true, selectedColor: Colors.success },
+              '2026-04-02': { selected: true, selectedColor: Colors.success },
+              '2026-04-03': { selected: true, selectedColor: "red" },
+              '2026-04-04': { selected: true, selectedColor: Colors.success },
+              '2026-04-06': { selected: true, selectedColor: Colors.success },
+              '2026-04-05': { selected: true, selectedColor: "purple" },
+              '2026-04-12': { selected: true, selectedColor: "purple" },
+              '2026-04-19': { selected: true, selectedColor:  "purple" },
+              '2026-04-26': { selected: true, selectedColor:  "purple" },
               // '2026-03-06': { selected: true, selectedColor: Colors.success },
-              '2026-03-09': {
-                selected: true,
-                selectedColor: Colors.success,
-              },
+              // '2026-04-09': {
+              //   selected: true,
+              //   selectedColor: Colors.success,
+              // },
             }}
           />
 
@@ -141,7 +142,7 @@ const Attendance = () => {
           <View style={styles.legendRow}>
             <Text style={styles.legend}><Text style={{ color: Colors.success }}>●</Text> Present</Text>
             <Text style={styles.legend}><Text style={{ color: 'red' }}>●</Text> Absent</Text>
-            <Text style={styles.legend}><Text style={{ color: Colors.orange }}>●</Text> Half Day</Text>
+            {/* <Text style={styles.legend}><Text style={{ color: Colors.orange }}>●</Text> Half Day</Text> */}
             <Text style={styles.legend}><Text style={{ color: 'purple' }}>●</Text> Leave</Text>
           </View>
         </View>

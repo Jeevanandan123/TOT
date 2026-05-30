@@ -8,7 +8,7 @@ export const APPURL = {
   ENDPOINTS: {
     LOGIN: '/mobile-auth/login',
     SETUP:'mobile-auth/setup-password',
-    PROFILE:'onboarding/white/all',
+    PROFILE:'employees/me',
     
     CHECK_IN: '/mobile-auth/check-in',
     CHECK_OUT: '/mobile-auth/check-out',
